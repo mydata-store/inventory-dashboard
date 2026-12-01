@@ -2309,10 +2309,40 @@ body[data-design="natureFlowLight"] #page-dashboard .nf-hero.cf07i-applied>.cf07
  <div class="fo27-homegrid">
   <button type="button" class="fo27-homecard" data-fo27-open="factory-control"><span class="fo27-homeicon">⚙</span><span><strong>Control Center</strong><small>Manage departments, subsections, status and display order</small></span><span>›</span></button>
   <button type="button" class="fo27-homecard" data-fo27-open="factory-daily"><span class="fo27-homeicon">▦</span><span><strong>Daily Factory Entry</strong><small>Dynamic daily form driven by active configuration</small></span><span>›</span></button>
+  <button type="button" class="fo27-homecard" data-fo27-open="factory-steam-report"><span class="fo27-homeicon">♨</span><span><strong>Steam Production &amp; Costing</strong><small>Daily / monthly steam production, consumption, fuel cost and unit cost</small></span><span>›</span></button>
  </div>
  <section class="fo27-overview"><h2>One Data Foundation</h2><p>Future Pulp Mill, Electricity, Steam, department costing and reports will read from one versioned operations data model. Configuration is independent of the existing ERP ledgers.</p><div class="fo27-summary"><div><small>Configured Departments</small><strong id="fo27-home-depts">0</strong></div><div><small>Active Departments</small><strong id="fo27-home-active">0</strong></div><div><small>Subsections</small><strong id="fo27-home-sections">0</strong></div></div></section>
  </div>
 </section>
+<section class="page ml-subpage" id="page-factory-steam-report">
+<div class="fc28-root" id="fc28jSteam">
+ <div class="fc28-head"><div><h1>Steam Production &amp; Costing</h1><p>Boiler House · Saved daily factory reports · Production, consumption, distribution &amp; fuel costing</p></div><button type="button" class="fc28-button" data-fo27-open="factory-operations">← Factory Operations</button></div>
+ <div class="fc28j-toolbar">
+  <label>Report View<select id="fc28jMode"><option value="daily">Daily</option><option value="monthly">Monthly</option></select></label>
+  <label id="fc28jDateBox">Date<input type="date" id="fc28jDate"></label>
+  <label id="fc28jMonthBox" hidden>Month<input type="month" id="fc28jMonth"></label>
+  <label>Boiler Department<select id="fc28jDept"></select></label>
+  <label>Fuel / Material<select id="fc28jFuel"></select></label>
+  <button type="button" id="fc28jRefresh" class="fc28j-primary">Refresh Report</button>
+  <button type="button" id="fc28jPrint">Print Report</button>
+ </div>
+ <p id="fc28jStatus" role="status" class="fc28j-status">Open the report to load saved daily entries.</p>
+ <div class="fc28j-metrics">
+  <div class="fc28j-kpi"><span>Steam Produced</span><strong id="fc28jProduced">—</strong><small id="fc28jProducedUnit">Ton</small></div>
+  <div class="fc28j-kpi"><span>Steam Consumed</span><strong id="fc28jConsumed">—</strong><small id="fc28jConsumedUnit">Ton</small></div>
+  <div class="fc28j-kpi"><span>Condensate / Returned</span><strong id="fc28jReturned">—</strong><small id="fc28jReturnedUnit">Ton</small></div>
+  <div class="fc28j-kpi"><span>Production − Consumption</span><strong id="fc28jDifference">—</strong><small>Difference, not stock balance</small></div>
+  <div class="fc28j-kpi"><span>Fuel Consumed</span><strong id="fc28jFuelQty">—</strong><small id="fc28jFuelUnit">Ton</small></div>
+  <div class="fc28j-kpi"><span>Fuel Cost (PKR)</span><strong id="fc28jCost">—</strong><small>Consumption × effective rate</small></div>
+  <div class="fc28j-kpi"><span>Fuel Cost / Ton Steam</span><strong id="fc28jUnitCost">—</strong><small>PKR per produced ton</small></div>
+ </div>
+ <div class="fc28j-grid">
+  <section class="fc28j-panel"><h2>Steam distribution — location wise</h2><div class="fc28j-scroll"><table><thead><tr><th>Location / Unit</th><th>Consumed</th><th>Returned</th></tr></thead><tbody id="fc28jLocations"></tbody></table></div></section>
+  <section class="fc28j-panel"><h2>Fuel costing — material wise</h2><div class="fc28j-scroll"><table><thead><tr><th>Material</th><th>Quantity Used</th><th>Fuel Cost (PKR)</th></tr></thead><tbody id="fc28jMaterials"></tbody></table></div></section>
+ </div>
+ <section class="fc28j-panel"><h2 id="fc28jTrendTitle">Daily Detail</h2><div class="fc28j-scroll"><table><thead><tr><th>Date</th><th>Produced</th><th>Consumed</th><th>Returned</th><th>Fuel Used</th><th>Cost (PKR)</th><th>Cost / Ton (PKR)</th></tr></thead><tbody id="fc28jTrend"></tbody></table></div></section>
+ <p class="fc28j-note">Figures are read-only and calculated from saved Factory Operations v2 daily reports. No entries or stock balances are changed. Fuel costing includes only the selected material; other operating costs are not included. Missing rates are shown as Unpriced and are never assumed to be zero.</p>
+</div></section>
 <section class="page ml-subpage" id="page-factory-control"><div class="fc28-root" id="fc28Control"><div class="fc28-head"><div><h1>Factory Operations — Control Center</h1><p>Department → Section → Material / Metric → Consumption Units → Rates</p></div><button class="fc28-button" type="button" data-back="factory-operations">← Factory Operations</button></div><div class="fc28-nav"><button data-fc28-nav="factory-control" class="active">Control Center</button><button data-fc28-nav="factory-daily">Daily Entry</button></div><div id="fc28Status" class="fc28-status" role="status">Loading independent Control Center…</div><div class="fc28-columns"><section class="fc28-card"><h2>1. Departments</h2><form id="fc28DeptForm" class="fc28-inline"><input id="fc28DeptName" placeholder="Department name (e.g. Boiler House)" required><button type="submit">Add Department</button></form><div id="fc28DeptList"></div></section><section class="fc28-card"><h2>2. Sections <small>(optional)</small></h2><p class="fc28-muted" id="fc28DeptCaption">Select a department first</p><form id="fc28SectionForm" class="fc28-form"><input type="hidden" id="fc28SectionEdit"><label>Section Name <input id="fc28SectionName" placeholder="e.g. Boiler Fuel" required></label><div class="fc28-two"><label>Entry Type<select id="fc28SectionType"><option value="stock">Stock & Consumption</option><option value="daily">Daily Operational</option></select></label><label>Costing Required?<select id="fc28SectionCost"><option value="yes">Yes</option><option value="no">No</option></select></label></div><div class="fc28-actions"><button type="submit" id="fc28SectionSubmit">Add Section</button><button type="button" id="fc28SectionCancel">Clear</button></div></form><div id="fc28SectionList"></div><p class="fc28-muted">A department without subsections can use its main section automatically.</p></section></div><section class="fc28-card" id="fc28Configure"><h2>3. Configure Section</h2><p class="fc28-muted" id="fc28SectionCaption">Choose a department and section</p><div id="fc28ItemEditor"></div><div id="fc28ItemList"></div></section><section class="fc28-card"><h2>4. Rate History & Opening</h2><div id="fc28RateEditor"><p class="fc28-muted">Choose a material or priced source above to manage effective-date rates.</p></div></section></div>
  <div class="fo27-shell"><header class="fo27-header"><div><h1>Factory Operations — Control Center</h1><p>Departments and subsections for the new independent system</p></div><button class="fo27-btn" type="button" data-back="factory-operations">← Factory Operations</button></header>
  <nav class="fo27-quick"><button class="fo27-btn fo27-primary" data-fo27-open="factory-control" type="button">Control Center</button><button class="fo27-btn" data-fo27-open="factory-daily" type="button">Daily Entry</button></nav>
@@ -3470,7 +3500,7 @@ page.querySelector('#mlAddRow').onclick=()=>make().querySelector('[data-f=item]'
  const knownParents={
    'local-purchase':'purchasing','local-purchase-home':'purchasing','local-purchase-history':'purchasing','local-purchase-report':'purchasing','local-purchase-excel':'purchasing','purchase-indent':'purchasing','purchase-indent-home':'purchasing','zafar-purchase':'purchasing','board-purchase':'purchasing','purchase-history':'purchasing','purchase-excel-register':'purchasing',
    'returned-items':'issue-stock','rack-allocation':'inventory','returned-items':'inventory','stock-verification':'inventory','direct-consumption':'inventory','stock-ledger':'inventory','current-stock':'inventory','tools-assets':'inventory','tools-pending':'inventory','tools-completed':'inventory','tools-issue':'inventory','tools-custody':'inventory','tools-return':'inventory','tools-locations':'inventory','tools-department-detail':'inventory','stock-item-detail':'inventory','supplier-analysis':'inventory','stock-summary':'inventory',
-   'factory-operations':'issue-stock','factory-control':'issue-stock','factory-daily':'issue-stock',
+   'factory-operations':'issue-stock','factory-control':'issue-stock','factory-daily':'issue-stock','factory-steam-report':'issue-stock',
    'issue-entry':'issue-stock','issue-history':'issue-stock','issue-excel':'issue-stock','consumption':'issue-stock','department-usage':'issue-stock',
    'rgp':'gate-pass','rgp-entry':'gate-pass','rgp-return':'gate-pass','rgp-list':'gate-pass','rgp-reports':'gate-pass','rgp-excel':'gate-pass','ogp':'gate-pass','cgp':'gate-pass','gate-history':'gate-pass',
    'stock-reports':'reports','purchase-reports':'reports','issue-reports':'reports','gate-reports':'reports',
@@ -11679,4 +11709,70 @@ $('fc28Save').onclick=async()=>{let day=dateISO($('fc28Date').value);if(!day){$(
 @media (max-width:700px){#fc28Daily .fc28d-department{padding:11px 9px 4px}#fc28Daily .fc28d-section-name{align-items:flex-start;flex-direction:column;gap:2px}}
 @media print{#fc28Daily .fc28d-tools,#fc28Daily .fc28-entry-foot,#fc28Daily .fc28-head button{display:none!important}#fc28Daily .fc28d-scroll{overflow:visible}#fc28Daily .fc28d-table{min-width:0}#fc28Daily .fc28d-num{border:0}}
 </style>
+<style id="fc28j-steam-style">
+#page-factory-operations .fo27-homegrid{grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+#fc28jSteam{padding:13px 16px 22px;color:#173f60}
+#fc28jSteam .fc28-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+#fc28jSteam .fc28-head h1{font-size:21px;margin:0 0 5px}
+#fc28jSteam .fc28-head p{margin:0;color:#69849b;font-size:12px}
+#fc28jSteam .fc28j-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #cfdfef;border-radius:9px;padding:13px;margin-bottom:12px}
+#fc28jSteam .fc28j-toolbar label{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:650;min-width:140px;flex:1 1 145px}
+#fc28jSteam .fc28j-toolbar select,#fc28jSteam .fc28j-toolbar input{height:36px;border:1px solid #c2d6e9;border-radius:6px;padding:7px 9px;color:#18496d;background:#fff;width:100%;box-sizing:border-box;font:inherit;font-size:12px}
+#fc28jSteam button{border:1px solid #bed7eb;background:#fff;border-radius:6px;color:#14639a;cursor:pointer;padding:10px 13px;font:inherit;font-size:12px;font-weight:650}
+#fc28jSteam button.fc28j-primary{background:#087dbd;border-color:#087dbd;color:#fff}
+#fc28jSteam .fc28j-status{font-size:12px;color:#597c95;margin:10px 0 13px}
+#fc28jSteam .fc28j-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
+#fc28jSteam .fc28j-kpi{background:#fff;border:1px solid #cfdfed;border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#fc28jSteam .fc28j-kpi span{font-size:12px;color:#56738c}
+#fc28jSteam .fc28j-kpi strong{font-size:23px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#125683}
+#fc28jSteam .fc28j-kpi small{color:#7a92a5;font-size:11px}
+#fc28jSteam .fc28j-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+#fc28jSteam .fc28j-panel{border:1px solid #cbdfee;border-radius:9px;background:#fff;padding:15px;margin-bottom:13px;min-width:0}
+#fc28jSteam .fc28j-panel h2{font-size:15px;margin:0 0 13px}
+#fc28jSteam .fc28j-scroll{overflow-x:auto}
+#fc28jSteam table{width:100%;border-collapse:collapse;font-size:12px;min-width:360px}
+#fc28jSteam th{background:#edf6fc;color:#235578;padding:10px;text-align:left;white-space:nowrap}
+#fc28jSteam td{padding:10px;border-bottom:1px solid #e9f0f6;font-variant-numeric:tabular-nums}
+#fc28jSteam td:not(:first-child),#fc28jSteam th:not(:first-child){text-align:right}
+#fc28jSteam .fc28j-note{font-size:11px;line-height:1.7;color:#687e91}
+@media(max-width:760px){#fc28jSteam .fc28j-grid{grid-template-columns:1fr}}
+@media print{body:has(#page-factory-steam-report.active) .page:not(#page-factory-steam-report),body:has(#page-factory-steam-report.active) .sidebar,body:has(#page-factory-steam-report.active) .nav,body:has(#page-factory-steam-report.active) header:not(#fc28jSteam header){display:none!important}#fc28jSteam button,#fc28jSteam .fc28j-toolbar{display:none!important}#fc28jSteam .fc28j-grid{grid-template-columns:1fr 1fr}#fc28jSteam .fc28j-panel{break-inside:avoid}}
+</style>
+<script id="fc28j-steam-report-script">
+(()=>{'use strict';
+const by=id=>document.getElementById(id), html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=v=>{const n=Number(v);return Number.isFinite(n)?n:0}, sum=a=>a.reduce((r,v)=>r+val(v),0), num=(v,d=3)=>Number(v||0).toLocaleString('en-PK',{minimumFractionDigits:d,maximumFractionDigits:d}),cash=v=>Number(v||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
+let config={departments:[],sections:[],items:[]}, reports={},lastLoad=0;
+const fmtDate=d=>{const z=String(d||'').split('-');return z.length===3?z[2]+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(z[1])-1]+'-'+z[0].slice(2):d};
+function load(){return new Promise((resolve,reject)=>{const req=indexedDB.open('coreflow-factory-operations-v2',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('entries'))req.result.createObjectStore('entries')};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tr=db.transaction('entries','readonly'),store=tr.objectStore('entries'),a=store.get('config'),b=store.getAllKeys(),out={};b.onsuccess=()=>{for(const k of b.result.filter(k=>String(k).startsWith('report:'))){const r=store.get(k);r.onsuccess=()=>{if(r.result?.date)out[r.result.date]=r.result}}};tr.oncomplete=()=>{config=a.result||{departments:[],sections:[],items:[]};reports=out;db.close();resolve()};tr.onerror=()=>{db.close();reject(tr.error)}}})}
+function itemsForDept(){return (config.items||[]).filter(i=>(config.sections||[]).some(s=>s.id===i.sectionId&&s.departmentId===by('fc28jDept').value))}
+function populate(){const ds=(config.departments||[]).filter(d=>/boiler/i.test(d.name));const select=by('fc28jDept'),prior=select.value;select.innerHTML=ds.length?ds.map(d=>`<option value="${html(d.id)}">${html(d.name)}</option>`).join(''):'<option value="">Boiler House not configured</option>';if(ds.some(d=>d.id===prior))select.value=prior;populateFuel()}
+function populateFuel(){const it=itemsForDept().filter(i=>(config.sections||[]).some(s=>s.id===i.sectionId&&s.type==='stock'));const select=by('fc28jFuel'),prior=select.value;select.innerHTML=it.length?it.map(i=>`<option value="${html(i.id)}">${html(i.name)} (${html(i.unit||'unit')})</option>`).join(''):'<option value="">No stock material configured</option>';if(it.some(i=>i.id===prior))select.value=prior;else{const bag=it.find(i=>/bagasse/i.test(i.name));if(bag)select.value=bag.id}}
+function rateAt(i,date){if(!i||i.rateMode==='purchase'||i.rateMode==='calculated')return null;const applicable=(i.rateHistory||[]).filter(r=>r.from&&r.from<=date&&Number.isFinite(Number(r.rate))).sort((a,b)=>b.from.localeCompare(a.from));return applicable.length?Number(applicable[0].rate):null}
+function stats(day){const d=reports[day],values=d?.values||{},items=itemsForDept(),steam=items.filter(i=>(config.sections||[]).some(s=>s.id===i.sectionId&&s.type!=='stock'&&/steam/i.test(s.name+' '+i.name))),output={day,produced:0,consumed:0,returned:0,units:{},fuels:{},fuelQty:0,fuelCost:0,missing:false};
+for(const i of steam){const v=values[i.id]||{},used=v.used||{},total=sum(Object.values(used));if(i.role==='produced'||i.role==='supplied')output.produced+=total;else if(i.role==='consumed')output.consumed+=total;else if(i.role==='returned')output.returned+=total;
+for(const [id,amount] of Object.entries(used)){const u=(i.units||[]).find(x=>x.id===id),name=u?.name||'Main';const k=name.toLowerCase();const row=output.units[k]||(output.units[k]={name,consumed:0,returned:0});if(i.role==='consumed')row.consumed+=val(amount);if(i.role==='returned')row.returned+=val(amount)} }
+const fuel=items.find(i=>i.id===by('fc28jFuel').value);
+if(fuel){const v=values[fuel.id]||{},used=sum(Object.values(v.used||{}));output.fuelQty=used;if(used){const r=rateAt(fuel,day);if(r===null)output.missing=true;else output.fuelCost=used*r}output.fuels[fuel.id]={name:fuel.name,unit:fuel.unit,qty:used,cost:output.fuelCost,missing:output.missing}};
+return output}
+function aggregate(days){const data=days.map(stats),out={produced:0,consumed:0,returned:0,fuelQty:0,fuelCost:0,missing:false,units:{},fuels:{}};for(const d of data){for(const k of ['produced','consumed','returned','fuelQty','fuelCost'])out[k]+=d[k];out.missing||=d.missing;for(const [id,x] of Object.entries(d.units)){const a=out.units[id]||(out.units[id]={name:x.name,consumed:0,returned:0});a.consumed+=x.consumed;a.returned+=x.returned}for(const [id,x] of Object.entries(d.fuels)){const a=out.fuels[id]||(out.fuels[id]={name:x.name,unit:x.unit,qty:0,cost:0,missing:false});a.qty+=x.qty;a.cost+=x.cost;a.missing||=x.missing}}return {total:out,data}}
+function tdrows(id,rows,colspan){by(id).innerHTML=rows.length?rows.join(''):`<tr><td colspan="${colspan}" style="color:#71879a;text-align:left">No saved figures for the selected period</td></tr>`}
+function update(){const month=by('fc28jMode').value==='monthly',date=by('fc28jDate').value||new Date().toLocaleDateString('en-CA'),mo=by('fc28jMonth').value||date.slice(0,7),days=Object.keys(reports).filter(d=>month?d.startsWith(mo):d===date).sort(),{total:t,data}=aggregate(days),fuel=itemsForDept().find(i=>i.id===by('fc28jFuel').value);const set=(id,s)=>by(id).textContent=s;
+set('fc28jProduced',num(t.produced));set('fc28jConsumed',num(t.consumed));set('fc28jReturned',num(t.returned));set('fc28jDifference',num(t.produced-t.consumed));set('fc28jFuelQty',num(t.fuelQty,fuel?.quantityDecimals??3));set('fc28jFuelUnit',fuel?.unit||'Unit');set('fc28jCost',t.missing?'Unpriced':cash(t.fuelCost));set('fc28jUnitCost',t.missing?'Unpriced':t.produced>0?cash(t.fuelCost/t.produced):'—');set('fc28jTrendTitle',month?'Daily Breakdown — '+mo:'Daily Detail — '+fmtDate(date));
+const steam=itemsForDept().filter(i=>(config.sections||[]).some(s=>s.id===i.sectionId&&s.type!=='stock'&&/steam/i.test(s.name+' '+i.name)));set('fc28jProducedUnit',steam.find(i=>i.role==='produced')?.unit||'Ton');set('fc28jConsumedUnit',steam.find(i=>i.role==='consumed')?.unit||'Ton');set('fc28jReturnedUnit',steam.find(i=>i.role==='returned')?.unit||'Ton');
+tdrows('fc28jLocations',Object.values(t.units).sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<tr><td>${html(u.name)}</td><td>${num(u.consumed)}</td><td>${num(u.returned)}</td></tr>`),3);
+tdrows('fc28jMaterials',Object.values(t.fuels).filter(x=>x.qty>0).map(x=>`<tr><td>${html(x.name)}</td><td>${num(x.qty)} ${html(x.unit||'')}</td><td>${x.missing?'Unpriced':cash(x.cost)}</td></tr>`),3);
+tdrows('fc28jTrend',data.map(x=>`<tr><td>${html(fmtDate(x.day))}</td><td>${num(x.produced)}</td><td>${num(x.consumed)}</td><td>${num(x.returned)}</td><td>${num(x.fuelQty)}</td><td>${x.missing?'Unpriced':cash(x.fuelCost)}</td><td>${x.missing?'Unpriced':x.produced?cash(x.fuelCost/x.produced):'—'}</td></tr>`),7);
+set('fc28jStatus',`${days.length} saved ${days.length===1?'day':'days'} included${t.missing?' · Fuel rate missing for at least one consumption day; totals are not fully priced':''}. ${days.length?'Showing saved entries only.':'No saved report for this period.'}`);
+}
+async function refresh(){by('fc28jStatus').textContent='Reading saved Factory Operations entries…';try{await load();populate();update();lastLoad=Date.now()}catch(e){by('fc28jStatus').textContent='Report could not load: '+e.message}}
+function mode(){const monthly=by('fc28jMode').value==='monthly';by('fc28jDateBox').hidden=monthly;by('fc28jMonthBox').hidden=!monthly;update()}
+const today=new Date();const localDay=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');by('fc28jDate').value=localDay;by('fc28jMonth').value=localDay.slice(0,7);
+by('fc28jMode').addEventListener('change',mode);by('fc28jDate').addEventListener('change',update);by('fc28jMonth').addEventListener('change',update);by('fc28jDept').addEventListener('change',()=>{populateFuel();update()});by('fc28jFuel').addEventListener('change',update);by('fc28jRefresh').addEventListener('click',refresh);by('fc28jPrint').addEventListener('click',()=>window.print());
+// Existing central navigation owns page visibility; this listener only reloads data when the report is visited.
+document.addEventListener('click',e=>{if(e.target.closest('[data-fo27-open="factory-steam-report"]'))setTimeout(refresh,0)});
+window.addEventListener('hashchange',()=>{if(location.hash==='#factory-steam-report')refresh()});
+if(location.hash==='#factory-steam-report')refresh();
+})();
+</script>
 </body></html>
